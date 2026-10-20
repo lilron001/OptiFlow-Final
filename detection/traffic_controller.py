@@ -43,6 +43,8 @@ PHASE_MAIN_LANES = {
     PHASE_EW: [2, 3],
 }
 MAX_RED_DISPLAY_SECONDS = 199.0
+OPPOSING_QUEUE_ACCELERATION_THRESHOLD = 10
+GREEN_COUNTDOWN_ACCELERATION = 0.2
 EMERGENCY_ATTEMPTS = 2
 EMERGENCY_ATTEMPT_SECONDS = 10.0
 EMERGENCY_PRIORITY_SECONDS = EMERGENCY_ATTEMPTS * EMERGENCY_ATTEMPT_SECONDS
@@ -91,6 +93,8 @@ class TrafficLightController:
         self.last_obs_elapsed = 0.0
         self.buffer_locked = True
         self._phase_recalibrated = False
+        self._countdown_accelerating = False
+        self._last_countdown_adjustment_time = self.phase_start_time
 
         self.is_emergency_active = False
         self.emergency_lane = None
@@ -142,6 +146,27 @@ class TrafficLightController:
         has_accident = any(self.lane_stats[lane].get("accident_flag", False) for lane in lanes)
         calculated = TrafficStateBuilder.calculate_green_time(weighted_count, has_accident, False)
         return float(max(NORMAL_MIN_GREEN, min(calculated, MAX_GREEN_NORMAL)))
+
+    def _update_green_countdown_acceleration(self, current_time: float) -> None:
+        opposing_lanes = PHASE_MAIN_LANES[self._opposite_phase(self.active_phase)]
+        opposing_vehicle_count = sum(
+            self.lane_stats[lane].get("vehicle_count", 0)
+            for lane in opposing_lanes
+        )
+        should_accelerate = (
+            self.current_phase == "green"
+            and not self.is_emergency_active
+            and len(self.active_main_lanes) == 2
+            and current_time - self.phase_start_time >= float(MIN_BUFFER_TIME)
+            and opposing_vehicle_count >= OPPOSING_QUEUE_ACCELERATION_THRESHOLD
+        )
+
+        if should_accelerate and self._countdown_accelerating:
+            interval = max(0.0, current_time - self._last_countdown_adjustment_time)
+            self.phase_start_time -= interval * GREEN_COUNTDOWN_ACCELERATION
+
+        self._countdown_accelerating = should_accelerate
+        self._last_countdown_adjustment_time = current_time
 
     def _detected_emergency_lane(self, current_time: Optional[float] = None) -> Optional[int]:
         """Return the confirmed emergency lane that was detected earliest."""
@@ -201,6 +226,8 @@ class TrafficLightController:
         self.phase_duration = float(paused["phase_remaining"])
         self.elapsed_green = 0.0
         self.buffer_locked = bool(paused["buffer_locked"])
+        self._countdown_accelerating = False
+        self._last_countdown_adjustment_time = current_time
         self.secondary_lane = None
         self.secondary_state = "OFF"
         self.lanes_served_this_cycle = list(paused["lanes_served_this_cycle"])
@@ -305,6 +332,8 @@ class TrafficLightController:
         self.last_obs_elapsed = 0.0
         self.buffer_locked = True
         self._phase_recalibrated = False
+        self._countdown_accelerating = False
+        self._last_countdown_adjustment_time = current_time
 
     def _commit_emergency_phase(self, lane_id: int, current_time: float) -> None:
         """Give the emergency lane two 10-second priority attempts, alone."""
@@ -620,6 +649,10 @@ class TrafficLightController:
 
             if not self.is_emergency_active and not self.buffer_locked:
                 self._phase_recalibrated = True
+
+        self._update_green_countdown_acceleration(current_time)
+        elapsed = current_time - self.phase_start_time
+        self.elapsed_green = elapsed
 
         if elapsed < self.phase_duration:
             return None

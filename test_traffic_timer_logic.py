@@ -2,6 +2,7 @@ import os
 import sys
 import time
 import unittest
+from unittest.mock import patch
 
 sys.path.insert(0, os.path.abspath(os.path.dirname(__file__)))
 
@@ -50,10 +51,39 @@ class TrafficTimerLogicTests(unittest.TestCase):
         self.controller.phase_start_time = time.time() - 20.0
         self.controller.update_lane_detections(0, heavy_lane)
         self.controller.update_lane_detections(1, heavy_lane)
+        phase_start_time = self.controller.phase_start_time
 
         self.controller.update_phase([80, 80, 0, 0])
         self.assertEqual(self.controller.phase_duration, 60.0)
+        self.assertEqual(self.controller.phase_start_time, phase_start_time)
         self.assertLessEqual(self.controller.get_lane_time_remaining(0), 40.0)
+
+    def test_opposing_queue_speeds_up_active_green_countdown(self):
+        now = time.time()
+        self.controller._commit_green_phase(tc.PHASE_NS, now, green_time=60.0)
+        self.controller.phase_start_time = now - 59.9
+        self.controller.lane_stats[2]["vehicle_count"] = (
+            tc.OPPOSING_QUEUE_ACCELERATION_THRESHOLD
+        )
+
+        with patch.object(tc.time, "time", return_value=now - 1.0):
+            self.controller.update_phase([0, 0, 0, 0])
+        with patch.object(tc.time, "time", return_value=now):
+            yellow = self.controller.update_phase([0, 0, 0, 0])
+        self.assertEqual(yellow["phase"], "yellow")
+
+        with patch.object(tc.time, "time", return_value=now + tc.YELLOW_TIME):
+            all_red = self.controller.update_phase([0, 0, 0, 0])
+        self.assertEqual(all_red["phase"], "all_red")
+
+        with patch.object(
+            tc.time,
+            "time",
+            return_value=now + tc.YELLOW_TIME + tc.ALL_RED_TIME,
+        ):
+            next_green = self.controller.update_phase([0, 0, 0, 0])
+        self.assertEqual(next_green["phase"], "green")
+        self.assertEqual(next_green["main_lanes"], [2, 3])
 
     def test_emergency_requires_two_second_observation(self):
         self.controller._commit_green_phase(tc.PHASE_NS, time.time(), green_time=90.0)
