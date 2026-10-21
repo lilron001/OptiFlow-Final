@@ -22,8 +22,6 @@ for file_name in (
 ):
     add_data(file_name, '.')
 
-add_data('.env', '.')
-add_data(os.path.join('..', '.env'), '.')
 binaries = []
 hiddenimports = [
     'utils.paths', 
