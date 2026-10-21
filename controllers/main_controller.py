@@ -694,7 +694,7 @@ class MainController:
                                                 
                                     # Check if any car crosses the line while RED
                                     for det in detections:
-                                        if det['class_name'] in ['car', 'truck', 'bus', 'motorcycle']:
+                                        if det['class_name'] in ['car', 'truck', 'bus', 'motorcycle', 'tricycle']:
                                             v_x1, v_y1, v_x2, v_y2 = det['bbox']
                                             
                                             # Check if vehicle box intersects the stop line segment
@@ -745,7 +745,7 @@ class MainController:
                                 GAP_PX         = 25  # pixel gap tolerance for touching boxes
                                 SIZE_RATIO_MIN = 0.10  # min(area1,area2)/max(area1,area2)
 
-                                vehicle_classes = ['car', 'truck', 'bus', 'motorcycle', 'jeepney']
+                                vehicle_classes = ['car', 'truck', 'bus', 'motorcycle', 'jeepney', 'tricycle']
                                 vehicle_dets = [d for d in detections if d['class_name'] in vehicle_classes]
 
                                 accident_candidate = False
@@ -1148,7 +1148,7 @@ class MainController:
         line_x1 = int(w * 0.25)
         line_x2 = int(w * 0.75)
 
-        vehicle_classes = {'car', 'truck', 'bus', 'motorcycle', 'jeepney'}
+        vehicle_classes = {'car', 'truck', 'bus', 'motorcycle', 'jeepney', 'tricycle'}
         tracker = self._blocking_intersection_tracker[direction]
 
         # Vehicles whose centre is ABOVE the stop line (passed into intersection)
@@ -1215,7 +1215,7 @@ class MainController:
         zone_y1 = int(h * 0.25)
         zone_y2 = int(h * 0.85)
 
-        vehicle_classes = {'car', 'truck', 'bus', 'motorcycle', 'jeepney'}
+        vehicle_classes = {'car', 'truck', 'bus', 'motorcycle', 'jeepney', 'tricycle'}
         tracker = self._prohibited_stop_tracker[direction]
 
         # Collect grid cells currently occupied by vehicles in the zone
@@ -1286,7 +1286,7 @@ class MainController:
                 'east':  ('x', -1), 'west':  ('x', +1)}
         axis, expected_sign = flow[direction]
 
-        vehicle_classes = {'car', 'truck', 'bus', 'motorcycle', 'jeepney'}
+        vehicle_classes = {'car', 'truck', 'bus', 'motorcycle', 'jeepney', 'tricycle'}
         tracker   = self._wrong_way_tracker[direction]
         MATCH_PX  = 120   # max px to associate detection with existing track
         MIN_SAMP  = 8     # minimum samples before direction is trusted

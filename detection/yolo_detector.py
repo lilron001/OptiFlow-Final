@@ -46,7 +46,7 @@ class YOLODetector:
             5: 'truck'
         }
         # Only these classes are taken from the custom model
-        self.custom_wanted = {'emergency_vehicle', 'jeepney'}
+        self.custom_wanted = {'emergency_vehicle', 'jeepney', 'tricycle'}
         self.custom_class_ids = [k for k, v in self.custom_class_names.items() if v in self.custom_wanted]
 
         # The custom model only contributes emergency_vehicle / jeepney, so it does not
@@ -74,7 +74,8 @@ class YOLODetector:
             "person": (255, 255, 255),     # White
             "traffic light": (0, 0, 255),  # Red (default)
             "emergency_vehicle": (255, 0, 0), # Blue
-            "jeepney": (128, 0, 128)       # Purple
+            "jeepney": (128, 0, 128),      # Purple
+            "tricycle": (0, 200, 255)       # Amber
         }
         self.load_models()
 
@@ -121,8 +122,13 @@ class YOLODetector:
             names = getattr(self.custom_model, "names", None)
             if not isinstance(names, dict) or not names:
                 return
-            alias = {"ambulance": "emergency_vehicle", "emergency": "emergency_vehicle",
-                     "emergency-vehicle": "emergency_vehicle", "emergency vehicle": "emergency_vehicle"}
+            alias = {
+                "ambulance": "emergency_vehicle",
+                "emergency": "emergency_vehicle",
+                "emergency-vehicle": "emergency_vehicle",
+                "emergency vehicle": "emergency_vehicle",
+                "z_tricycle": "tricycle",
+            }
             model_map = {}
             for k, v in names.items():
                 n = str(v).strip().lower()
@@ -345,7 +351,7 @@ class YOLODetector:
     def detect_vehicles(self, frame: np.ndarray) -> List[Dict]:
         """Detect vehicles specifically"""
         result = self.detect(frame, draw=False)
-        vehicles = [d for d in result["detections"] if d["class_name"] in ["car", "bus", "truck", "motorcycle", "bicycle", "emergency_vehicle", "jeepney"]]
+        vehicles = [d for d in result["detections"] if d["class_name"] in ["car", "bus", "truck", "motorcycle", "bicycle", "emergency_vehicle", "jeepney", "tricycle"]]
         return vehicles
 
     def detect_traffic_lights(self, frame: np.ndarray) -> List[Dict]:
