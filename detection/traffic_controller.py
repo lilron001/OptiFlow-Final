@@ -60,11 +60,12 @@ class TrafficLightController:
         num_lanes: int = NUM_LANES,
         model_path: Optional[str] = None,
         use_pretrained: bool = True,
+        yolo_detector: Optional[YOLODetector] = None,
     ):
         self.logger = logging.getLogger(__name__)
         self.num_lanes = num_lanes
 
-        self.yolo = YOLODetector()
+        self.yolo = yolo_detector if yolo_detector is not None else YOLODetector()
         self.dqn = TrafficLightDQN(state_size=22, action_size=5, hidden_size=256)
         if use_pretrained and model_path:
             try:

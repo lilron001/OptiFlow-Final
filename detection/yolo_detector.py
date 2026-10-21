@@ -56,7 +56,9 @@ class YOLODetector:
 
         # Accuracy options
         self.agnostic_nms = True            # one box per object (stops the same vehicle being a 'car' AND a 'truck')
-        self.class_conf: Dict[str, float] = {}   # optional per-class thresholds, e.g. {"car": 0.4, "truck": 0.2}
+        self.class_conf: Dict[str, float] = {
+            "emergency_vehicle": 0.90,
+        }
         self._call_count: Dict = {}
         self._custom_cache: Dict = {}
 
@@ -100,6 +102,10 @@ class YOLODetector:
             self.logger.info(f"YOLO custom model {self.custom_model_name} loaded successfully on {self.device}")
 
             self._sync_custom_names()
+            self.logger.info(
+                "Emergency vehicle confidence threshold: %.2f",
+                self.class_conf["emergency_vehicle"],
+            )
             self._warmup()
             return True
         except Exception as e:

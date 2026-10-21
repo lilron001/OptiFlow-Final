@@ -78,7 +78,8 @@ class MainController:
         self.traffic_controller = TrafficLightController(
             num_lanes=4,
             model_path=_selected_model,
-            use_pretrained=(_selected_model is not None)
+            use_pretrained=(_selected_model is not None),
+            yolo_detector=self.yolo_detector,
         )
         if _selected_model:
             self.logger.info(f"[Main] Loaded trained DQN model: {_selected_model}")
