@@ -1,17 +1,13 @@
 # controllers/violation_controller.py
 from models.database import TrafficDB
 from utils.async_utils import run_in_background
+from utils.user_data import get_user_data_path
 
 class ViolationController:
     """Handle traffic violation reports"""
     def __init__(self, db: TrafficDB):
         self.db = db
 
-    def _app_path(self, *parts):
-        import os
-        base_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-        return os.path.join(base_dir, *parts)
-    
     @run_in_background
     def save_violation(self, lane, violation_type="Red Light Violation", frame=None):
         """Save violation to database or local file fallback (Async)"""
@@ -25,7 +21,7 @@ class ViolationController:
         # Save screenshot locally if frame is provided
         if frame is not None:
             try:
-                screenshot_dir = self._app_path("screenshots", "violations")
+                screenshot_dir = get_user_data_path("screenshots", "violations")
                 os.makedirs(screenshot_dir, exist_ok=True)
                 timestamp_str = datetime.now().strftime("%Y%m%d_%H%M%S_%f")
                 filename = os.path.join(screenshot_dir, f"violation_lane{lane}_{timestamp_str}.jpg")
@@ -57,7 +53,7 @@ class ViolationController:
         # Merge local images mapped by violation_id
         import os
         import json
-        mapping_files = [self._app_path("image_mapping.json"), "image_mapping.json"]
+        mapping_files = [get_user_data_path("image_mapping.json")]
         for mapping_file in mapping_files:
             if not os.path.exists(mapping_file):
                 continue
@@ -77,7 +73,7 @@ class ViolationController:
         import os
         import json
         image_map = {}
-        file_path = self._app_path("image_mapping.json")
+        file_path = get_user_data_path("image_mapping.json")
         if os.path.exists(file_path):
             try:
                 with open(file_path, "r") as f:
@@ -95,7 +91,7 @@ class ViolationController:
         """Clear all violation logs"""
         import os
         # Clear local fallback file
-        file_path = "violation_logs_local.json"
+        file_path = get_user_data_path("violation_logs_local.json")
         if os.path.exists(file_path):
             try:
                 os.remove(file_path)
@@ -103,7 +99,7 @@ class ViolationController:
                 pass
                 
         # Clear screenshot directory
-        screenshot_dir = self._app_path("screenshots", "violations")
+        screenshot_dir = get_user_data_path("screenshots", "violations")
         if os.path.exists(screenshot_dir):
             try:
                 for f in os.listdir(screenshot_dir):
@@ -121,7 +117,7 @@ class ViolationController:
         import os
         from datetime import datetime
         
-        file_path = "violation_logs_local.json"
+        file_path = get_user_data_path("violation_logs_local.json")
         
         new_log = {
             "lane": lane,
@@ -150,7 +146,7 @@ class ViolationController:
     def _get_local_logs(self):
         import json
         import os
-        file_path = "violation_logs_local.json"
+        file_path = get_user_data_path("violation_logs_local.json")
         if os.path.exists(file_path):
             try:
                 with open(file_path, 'r') as f:

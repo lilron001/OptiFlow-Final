@@ -42,6 +42,7 @@ from .deep_q_learning import (
     VEHICLE_WEIGHTS,
     ACTION_SIZE,
 )
+from utils.user_data import get_user_data_path
 
 # ──────────────────────────────────────────────────────────────────────────────
 # Action index definitions (mirrors DQN ACTION SPACE)
@@ -71,10 +72,6 @@ CLASS_ACCIDENT   = 'z_accident'
 CLASS_VIOLATION  = 'z_jaywalker'
 
 EMERGENCY_CONFIRM_SECS = 2.5
-
-# Screenshot save directory (relative to project root)
-SCREENSHOT_DIR = 'screenshots'
-
 
 # ══════════════════════════════════════════════════════════════════════════════
 class DQNRuleController:
@@ -744,9 +741,10 @@ class DQNRuleController:
             # Fallback: save to disk
             try:
                 import cv2
-                os.makedirs(SCREENSHOT_DIR, exist_ok=True)
+                screenshot_dir = get_user_data_path("screenshots", "violations")
+                os.makedirs(screenshot_dir, exist_ok=True)
                 ts  = datetime.now().strftime('%Y%m%d_%H%M%S')
-                path = os.path.join(SCREENSHOT_DIR, f"violation_lane{lane_id}_{ts}.jpg")
+                path = os.path.join(screenshot_dir, f"violation_lane{lane_id}_{ts}.jpg")
                 cv2.imwrite(path, frame)
                 self.logger.info(
                     f"[Violation] Screenshot saved: {path}"

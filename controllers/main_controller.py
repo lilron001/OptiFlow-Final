@@ -15,6 +15,7 @@ from views.pages import (
 )
 
 from views.components.notification import NotificationManager
+from utils.user_data import get_user_data_path
 
 class MainController:
     """Main application controller with 4-way camera and AI integration"""
@@ -1410,7 +1411,9 @@ class MainController:
         
         # Save DQN model
         try:
-            self.traffic_controller.save_model("models/dqn/traffic_model.pth")
+            self.traffic_controller.save_model(
+                get_user_data_path("models", "dqn", "traffic_model.pth")
+            )
             self.logger.info("DQN model saved")
         except Exception as e:
             self.logger.error(f"Failed to save DQN model: {e}")

@@ -4,6 +4,7 @@ from tkinter import ttk, filedialog
 import customtkinter as ctk
 from views.components.message_box import MessageBox
 from ..styles import Colors, Fonts
+from utils.user_data import get_user_data_path
 from datetime import datetime
 import os
 import shutil
@@ -262,7 +263,7 @@ class IssueReportsPage:
                 if selected_pdf["path"]:
                     try:
                         # Create attachments folder if it doesn't exist
-                        attachments_dir = os.path.join(os.getcwd(), "attachments", "reports")
+                        attachments_dir = get_user_data_path("attachments", "reports")
                         os.makedirs(attachments_dir, exist_ok=True)
                         
                         # Copy PDF to attachments folder with timestamp to avoid conflicts

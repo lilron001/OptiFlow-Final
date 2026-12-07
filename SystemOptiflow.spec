@@ -1,6 +1,6 @@
 # -*- mode: python ; coding: utf-8 -*-
 import os
-from PyInstaller.utils.hooks import collect_data_files, collect_all
+from PyInstaller.utils.hooks import collect_all
 
 datas = []
 
@@ -8,19 +8,22 @@ def add_data(source, destination):
     if os.path.exists(source):
         datas.append((source, destination))
 
-for folder in ('assets', 'views', 'controllers', 'utils', 'detection', 'models'):
-    add_data(folder, folder)
+add_data('assets', 'assets')
 
 for file_name in (
     'best.pt',
     'yolov8n.pt',
     'Optiflow_Dqn.pth',
     'smart_traffic_dqn.zip',
-    'image_mapping.json',
-    'accident_image_mapping.json',
     'settings.json',
 ):
     add_data(file_name, '.')
+
+for file_name in ('dqn_best.pth', 'dqn_final.pth'):
+    add_data(os.path.join('models', 'dqn', file_name), os.path.join('models', 'dqn'))
+
+if os.path.exists('.env'):
+    add_data('.env', '.')
 
 binaries = []
 hiddenimports = [
@@ -38,11 +41,8 @@ hiddenimports = [
 
 tmp_ret = collect_all('customtkinter')
 datas += tmp_ret[0]; binaries += tmp_ret[1]; hiddenimports += tmp_ret[2]
-try:
-    tmp_ret = collect_all('ultralytics')
-    datas += tmp_ret[0]; binaries += tmp_ret[1]; hiddenimports += tmp_ret[2]
-except Exception:
-    pass
+tmp_ret = collect_all('ultralytics')
+datas += tmp_ret[0]; binaries += tmp_ret[1]; hiddenimports += tmp_ret[2]
 
 a = Analysis(
     ['app.py'],
@@ -71,6 +71,7 @@ exe = EXE(
     strip=False,
     upx=True,
     console=False,
+    icon='assets/optiflow.ico',
     disable_windowed_traceback=False,
     argv_emulation=False,
     target_arch=None,

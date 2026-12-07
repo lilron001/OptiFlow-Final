@@ -13,6 +13,7 @@ from controllers.auth_controller import AuthController
 from controllers.violation_controller import ViolationController
 from controllers.accident_controller import AccidentController
 from controllers.emergency_controller import EmergencyController
+from utils.user_data import initialize_user_data_directory
 
 
 class AppManager:
@@ -278,6 +279,11 @@ def main():
     try:
         # Initialize root window
         root = tk.Tk()
+        root.withdraw()
+
+        if not initialize_user_data_directory(root):
+            root.destroy()
+            return
         
         # Initialize app manager (handles auth flow)
         app = AppManager(root)

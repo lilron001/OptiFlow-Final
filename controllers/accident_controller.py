@@ -1,17 +1,13 @@
 # controllers/accident_controller.py
 from models.database import TrafficDB
 from utils.async_utils import run_in_background
+from utils.user_data import get_user_data_path
 
 class AccidentController:
     """Handle accident detection and reporting"""
     def __init__(self, db: TrafficDB):
         self.db = db
 
-    def _app_path(self, *parts):
-        import os
-        base_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-        return os.path.join(base_dir, *parts)
-    
     @run_in_background
     def report_accident(self, lane: int, severity: str = "Moderate", description: str = "Detected by AI", frame=None):
         """Report an accident to the database or local fallback (Async)."""
@@ -23,7 +19,7 @@ class AccidentController:
 
         if frame is not None:
             try:
-                screenshot_dir = self._app_path("screenshots", "accidents")
+                screenshot_dir = get_user_data_path("screenshots", "accidents")
                 os.makedirs(screenshot_dir, exist_ok=True)
                 timestamp_str = datetime.now().strftime("%Y%m%d_%H%M%S_%f")
                 filename = os.path.join(screenshot_dir, f"accident_lane{lane}_{timestamp_str}.jpg")
@@ -57,7 +53,7 @@ class AccidentController:
 
         import json
         import os
-        mapping_files = [self._app_path("accident_image_mapping.json"), "accident_image_mapping.json"]
+        mapping_files = [get_user_data_path("accident_image_mapping.json")]
         for mapping_file in mapping_files:
             if not os.path.exists(mapping_file):
                 continue
@@ -77,14 +73,14 @@ class AccidentController:
         """Clear all incidents"""
         import os
 
-        file_path = self._app_path("accident_logs_local.json")
+        file_path = get_user_data_path("accident_logs_local.json")
         if os.path.exists(file_path):
             try:
                 os.remove(file_path)
             except Exception:
                 pass
 
-        screenshot_dir = self._app_path("screenshots", "accidents")
+        screenshot_dir = get_user_data_path("screenshots", "accidents")
         if os.path.exists(screenshot_dir):
             try:
                 for f in os.listdir(screenshot_dir):
@@ -101,7 +97,7 @@ class AccidentController:
         import json
         import os
 
-        file_path = self._app_path("accident_image_mapping.json")
+        file_path = get_user_data_path("accident_image_mapping.json")
         image_map = {}
         if os.path.exists(file_path):
             try:
@@ -122,7 +118,7 @@ class AccidentController:
         import os
         from datetime import datetime
 
-        file_path = self._app_path("accident_logs_local.json")
+        file_path = get_user_data_path("accident_logs_local.json")
         new_log = {
             "lane": lane,
             "severity": severity,
@@ -149,7 +145,7 @@ class AccidentController:
         import json
         import os
 
-        file_path = self._app_path("accident_logs_local.json")
+        file_path = get_user_data_path("accident_logs_local.json")
         if os.path.exists(file_path):
             try:
                 with open(file_path, "r") as f:

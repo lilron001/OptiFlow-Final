@@ -99,6 +99,23 @@ Once everything is set up, you can start the application.
 python app.py
 ```
 
+On the first launch, OptiFlow asks where to store screenshots and local records.
+The selection is remembered for later launches. If the selected folder is no
+longer available, the application asks you to choose another one.
+
+### Build a Windows installer
+
+Install the project requirements in a Python 3.12 environment, install
+PyInstaller and Inno Setup 6, then run `build.bat`. It creates
+`dist\installer\OptiFlow-Setup.exe`. The installer includes the application
+dependencies and creates a Start menu shortcut plus an optional desktop
+shortcut. The first launch of OptiFlow then asks where to store local data.
+
+The installer is configured for 64-bit Windows. Tailscale and the remote
+camera-stream service are separate and must already be configured. If a
+`.env` file is present while building, its database credentials are included
+in the installer; treat that installer as private and do not share it.
+
 ## 5. Troubleshooting
 
 *   **Matplotlib Error**: If you see errors related to `matplotlib` or missing DLLs, try reinstalling it:
