@@ -102,6 +102,8 @@ python app.py
 On the first launch, OptiFlow asks where to store screenshots and local records.
 The selection is remembered for later launches. If the selected folder is no
 longer available, the application asks you to choose another one.
+To run a video file, open **Settings**, choose **Live Video** for a lane, and
+select a video file. Choose **Simulated** or a camera source to switch away.
 
 ### Build a Windows installer
 

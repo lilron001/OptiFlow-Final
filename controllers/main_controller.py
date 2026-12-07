@@ -208,12 +208,17 @@ class MainController:
             manager = self.camera_managers.get(direction)
             state = self.states.get(direction, {})
             current_source = state.get("current_source", "Simulated")
+            current_video_path = state.get("current_video_path", "")
             
             base_name = name_map.get(direction, direction.title())
             
-            if manager and manager.is_running and current_source != "Simulated":
+            if manager and manager.is_running and (
+                current_source != "Simulated" or current_video_path
+            ):
                 status = "active"
-                if current_source.startswith("Camera"):
+                if current_video_path:
+                    display_name = f"{base_name} (Video)"
+                elif current_source.startswith("Camera"):
                     display_name = f"{base_name} ({current_source.replace('Camera', 'Cam')})"
                 elif current_source.lower().startswith(("http", "rtsp", "rtmp")):
                     display_name = f"{base_name} (Stream)"
@@ -299,7 +304,8 @@ class MainController:
                     if not SETTINGS.get("enable_detection", True):
                         break
                     source = SETTINGS.get(f"camera_source_{direction}", "Simulated")
-                    if source == "Simulated":
+                    video_path = SETTINGS.get(f"simulation_video_{direction}", "")
+                    if source == "Simulated" and not video_path:
                         continue
 
                     state = self.states[direction]
@@ -354,8 +360,13 @@ class MainController:
         from utils.app_config import SETTINGS
         for direction in self.directions:
             source = SETTINGS.get(f"camera_source_{direction}", "Simulated")
+            video_path = SETTINGS.get(f"simulation_video_{direction}", "")
             self.states[direction]["current_source"] = source
-            self._open_source(direction, source)
+            self.states[direction]["current_video_path"] = video_path
+            if source == "Simulated" and video_path:
+                self.camera_managers[direction].initialize_video(video_path)
+            else:
+                self._open_source(direction, source)
 
         self.camera_thread = threading.Thread(target=self.camera_loop, daemon=True)
         self.camera_thread.start()
@@ -441,17 +452,25 @@ class MainController:
                     show_sim_text = SETTINGS.get("show_simulation_text", True)
                     dark_mode_cam = SETTINGS.get("dark_mode_cam", False)
                     camera_source = SETTINGS.get(f"camera_source_{direction}", "Simulated")
+                    video_path = SETTINGS.get(f"simulation_video_{direction}", "")
                     
                     # Check if source changed
-                    if camera_source != state.get("current_source", "Simulated"):
+                    if (
+                        camera_source != state.get("current_source", "Simulated")
+                        or video_path != state.get("current_video_path", "")
+                    ):
                         self.camera_managers[direction].release()
-                        self._open_source(direction, camera_source)
+                        if camera_source == "Simulated" and video_path:
+                            self.camera_managers[direction].initialize_video(video_path)
+                        else:
+                            self._open_source(direction, camera_source)
                         state["current_source"] = camera_source
+                        state["current_video_path"] = video_path
                         state["cached_detections"] = []
 
                     # Get Frame (any non-simulated source: local camera, RTSP or URL)
                     frame = None
-                    if camera_source != "Simulated":
+                    if camera_source != "Simulated" or video_path:
                         frame = self.camera_managers[direction].get_frame()
                     
                     if frame is None:
@@ -462,7 +481,7 @@ class MainController:
                         # A real USB/RTSP source with no frame must report no detections
                         # so camera dropouts do not disturb the signal controller.
                         detections = []
-                        if camera_source == "Simulated":
+                        if camera_source == "Simulated" and not video_path:
                             # DYNAMIC SIMULATION: Smoothly rise and fall over time to test DQN
                             import random
                             
