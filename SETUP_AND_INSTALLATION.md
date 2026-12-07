@@ -110,8 +110,8 @@ select a video file. Choose **Simulated** or a camera source to switch away.
 Install the project requirements in a Python 3.12 environment, install
 PyInstaller and Inno Setup 6, then run `build.bat`. It creates
 `dist\installer\OptiFlow-Setup.exe`. The installer includes the application
-dependencies and creates a Start menu shortcut plus an optional desktop
-shortcut. The first launch of OptiFlow then asks where to store local data.
+dependencies and creates both a Start menu shortcut and a desktop shortcut.
+The first launch of OptiFlow then asks where to store local data.
 
 The installer is configured for 64-bit Windows. Tailscale and the remote
 camera-stream service are separate and must already be configured. If a

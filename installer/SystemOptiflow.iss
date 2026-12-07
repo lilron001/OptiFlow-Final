@@ -20,15 +20,12 @@ Compression=lzma2
 SolidCompression=yes
 WizardStyle=modern
 
-[Tasks]
-Name: "desktopicon"; Description: "Create a desktop shortcut"; GroupDescription: "Additional shortcuts:"; Flags: checkedonce
-
 [Files]
 Source: "..\dist\SystemOptiflow_Release\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 
 [Icons]
 Name: "{autoprograms}\OptiFlow"; Filename: "{app}\SystemOptiflow.exe"; WorkingDir: "{app}"
-Name: "{autodesktop}\OptiFlow"; Filename: "{app}\SystemOptiflow.exe"; WorkingDir: "{app}"; Tasks: desktopicon
+Name: "{autodesktop}\OptiFlow"; Filename: "{app}\SystemOptiflow.exe"; WorkingDir: "{app}"
 
 [Run]
 Filename: "{app}\SystemOptiflow.exe"; Description: "Launch OptiFlow"; Flags: postinstall nowait skipifsilent
